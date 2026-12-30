@@ -405,7 +405,7 @@ const grammars = String.raw`
     }
 }
 
-start = (masque/anytls/shadowsocks/vmess/vless/trojan/h2_connect/https/http/snell/socks5/socks5_tls/tuic/tuic_v5/wireguard/hysteria2/ssh/trust_tunnel/direct/external) {
+start = (masque/anytls/shadowsocks/vmess/vless/trojan/h2_connect/https/http/snell/socks5/socks5_tls/tuic/tuic_v5/wireguard/hysteria2/tsubasa/ssh/trust_tunnel/direct/external) {
     if (
         ["auto", "none", "apple-26", "chromium-155"].includes(clientFingerprint) &&
         proxy.network !== "h3" &&
@@ -550,6 +550,12 @@ masque = tag equals "masque" address (usernamek/passwordk/port_hopping/port_hopp
     proxy.type = "masque-surge";
     proxy.tls = true;
 }
+tsubasa = tag equals "tsubasa" address (passwordk/tsubasa_obfs/tsubasa_fec/tsubasa_paths/udp_relay/proxy_policy_parameter/others)* {
+    proxy.type = "tsubasa";
+}
+tsubasa_obfs = comma "obfs" equals flag:bool { proxy.obfs = flag; }
+tsubasa_fec = comma "fec" equals flag:bool { proxy.fec = flag; }
+tsubasa_paths = comma "paths" equals match:$[0-9]+ { proxy.paths = parseInt(match, 10); }
 
 direct = tag equals "direct"i (common_policy_parameter/interface_parameter/udp_relay/ignored_policy_parameter)* {
     proxy.type = "direct";

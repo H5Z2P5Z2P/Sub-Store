@@ -3280,6 +3280,13 @@ function Surge_Hysteria2() {
     return { name, test, parse };
 }
 
+function Surge_Tsubasa() {
+    const name = 'Surge Tsubasa Parser';
+    const test = (line) => /^.*=\s*tsubasa\s*(,|$)/i.test(line);
+    const parse = (line) => getSurgeParser().parse(line);
+    return { name, test, parse };
+}
+
 function isIP(ip) {
     return isIPv4(ip) || isIPv6(ip);
 }
@@ -3315,6 +3322,7 @@ export default [
     Surge_Tuic(),
     Surge_WireGuard(),
     Surge_Hysteria2(),
+    Surge_Tsubasa(),
     Surge_Socks5(),
     Surge_External(),
     Loon_SS(),

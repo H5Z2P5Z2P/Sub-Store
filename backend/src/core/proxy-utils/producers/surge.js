@@ -339,6 +339,8 @@ export default function Surge_Producer() {
                 return wireguardPolicy(proxy);
             case 'hysteria2':
                 return hysteria2(proxy);
+            case 'tsubasa':
+                return tsubasa(proxy);
             case 'ssh':
                 return ssh(proxy);
             case 'trusttunnel':
@@ -1048,6 +1050,45 @@ function hysteria2(proxy) {
         `,download-bandwidth=${`${proxy['down']}`.match(/\d+/)?.[0] || 0}`,
         'down',
     );
+
+    appendSurgePolicyParameters(result, proxy);
+    return result.toString();
+}
+
+// Surge tsubasa policy. Format used by the Surge tsubasa patch:
+//   name = tsubasa, server, port, password=..., obfs=true, fec=true, paths=4
+function tsubasa(proxy) {
+    if (!hasNonBlankValue(proxy.server) || !hasNonBlankValue(proxy.port)) {
+        throw unsupported('Tsubasa requires server and port');
+    }
+
+    const result = new Result(proxy);
+    result.append(`${proxy.name}=tsubasa,${proxy.server},${proxy.port}`);
+
+    if (hasNonBlankValue(proxy.password)) {
+        const password = String(proxy.password);
+        if (password.includes(',')) {
+            throw unsupported(
+                'Tsubasa password containing a comma is not supported by Surge',
+            );
+        }
+        // Keep plain hex/uuid passwords unquoted so existing configs stay
+        // byte-identical; quote only when whitespace or special chars appear.
+        const formatted = /^[A-Za-z0-9_\-+/=.@:~]+$/.test(password)
+            ? password
+            : quoteProxyValue(password);
+        result.append(`,password=${formatted}`);
+    }
+
+    const obfs = proxy.obfs === undefined ? false : Boolean(proxy.obfs);
+    const fec = proxy.fec === undefined ? false : Boolean(proxy.fec);
+    let paths = proxy.paths === undefined ? 1 : Number(proxy.paths);
+    if (!Number.isInteger(paths) || paths < 1) {
+        paths = 1;
+    }
+    result.append(`,obfs=${obfs ? 'true' : 'false'}`);
+    result.append(`,fec=${fec ? 'true' : 'false'}`);
+    result.append(`,paths=${paths}`);
 
     appendSurgePolicyParameters(result, proxy);
     return result.toString();
